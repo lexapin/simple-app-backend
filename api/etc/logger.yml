@@ -1,0 +1,54 @@
+logging:
+  version: 1
+  disable_existing_loggers: false
+  formatters:
+    default:
+      format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  handlers:
+    console:
+      class: logging.StreamHandler
+      level: INFO
+      formatter: default
+      stream: ext://sys.stdout
+
+    execution_time:
+      class: logging.StreamHandler
+      level: INFO
+      formatter: default
+      stream: ext://sys.stdout
+
+    celery_validator:
+      class: logging.StreamHandler
+      level: INFO
+      formatter: default
+      stream: ext://sys.stdout
+
+  loggers:
+    microservice:
+      level: INFO
+      handlers:
+        - console
+      propagate: no
+
+    microservice.task:
+      level: INFO
+      handlers:
+        - celery_validator
+      propagate: no
+
+    uvicorn:
+      level: INFO
+      handlers:
+        - execution_time
+      propagate: no
+
+    fastapi:
+      level: INFO
+      handlers:
+        - execution_time
+      propagate: false
+  root:
+    level: INFO
+    handlers:
+      - console
