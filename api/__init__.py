@@ -3,6 +3,7 @@ from logging.config import dictConfig
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.database import db
 from lib.search import find_fastapi_routes
 from config import get_config, set_config
 
@@ -20,6 +21,11 @@ def create_app():
         allow_headers=["*"],
     )
     set_config(app, config)
+
+    db.make_connection(
+        database_url=app.config.database.sqlalchemy_database_url,
+        autocommit=app.config.database.autocommit,
+    )
 
     routes = find_fastapi_routes("api")
     for route in routes:

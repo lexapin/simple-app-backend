@@ -1,4 +1,5 @@
 import logging
+import os
 
 from functools import lru_cache
 from os import path, getcwd
@@ -9,12 +10,13 @@ from .models import ConfigBase
 
 omni_logger = logging.getLogger("microservice.api.settings")
 
+APPLICATION_PATH = os.getenv('APPLICATION_PATH', os.getcwd())
 
 class Config(BaseSettings):
     app_name: str = "microservice-api"
     app_mode: str | None = None
-    default_etc_path: str = getcwd() + '/api/etc'
-    working_path: str = path.join(getcwd(), 'etc')
+    default_etc_path: str = APPLICATION_PATH + '/api/etc'
+    working_path: str = path.join(APPLICATION_PATH, 'etc')
     config: dict | ConfigBase = {}
     model_config = SettingsConfigDict()
 

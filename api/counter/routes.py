@@ -1,15 +1,19 @@
 import logging
+import uuid
 
-from fastapi import Request, Depends
-# from fastapi_permissions import Allow
-# from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import Depends, Header
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Annotated
 
-from lib.rest.models import ExtendedAPIRouter
-# from api.lib.database import get_async_database_session
-
+from api.database import get_async_database_session
 from config import get_config
+from lib.rest.models import ExtendedAPIRouter
 
-logger = logging.getLogger('microservice.api.example')
+from .crud import get_or_create_browser
+from .schemas import BrowserSchema
+
+
+logger = logging.getLogger('microservice.api.browser')
 conf = get_config().config
 counter_router = ExtendedAPIRouter(
     tags=["counter"]
@@ -17,14 +21,15 @@ counter_router = ExtendedAPIRouter(
 
 
 @counter_router.get(
-    "/config",
-    description="Пример АПИ",
+    "/browser",
+    description="Выводит число обращений браузера",
+    response_model=BrowserSchema,
 )
-async def config(
-        request: Request,
-        name: str | None = None
+async def get_browser(
+        browser_hash: uuid.UUID = Header(None),
+        async_session: AsyncSession = Depends(get_async_database_session)
 ):
     """
-    example
+    returns browser
     """
-    return conf.dict()
+    return await get_or_create_browser(async_session, browser_hash)
