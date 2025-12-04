@@ -9,7 +9,8 @@ def set_config(application, settings):
     settings_file = os.getenv("CONFIG_NAME", "config.yml")
     working_config = read_config(settings.working_path, config_file_name=settings_file)
     default_config.update(working_config)
-    application.config = default_config
+    if application is not None:
+        application.config = default_config
     settings.config = default_config
 
 

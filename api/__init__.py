@@ -23,7 +23,7 @@ def create_app():
     set_config(app, config)
 
     db.make_connection(
-        database_url=app.config.database.sqlalchemy_database_url,
+        database_url=app.config.database.asyncpg_url,
         autocommit=app.config.database.autocommit,
     )
 

@@ -1,6 +1,6 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
+from sqlalchemy import create_engine
 from sqlalchemy import pool
 
 from alembic import context
@@ -18,7 +18,25 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = None
+import os, sys
+
+
+APPLICATION_PATH = os.getenv('APPLICATION_PATH', os.getcwd())
+sys.path.insert(0, APPLICATION_PATH)
+
+from api.database.models import BaseModel
+from api.database.utils import discover_project_for_models
+from config import get_config, set_config
+
+
+# discover models
+target_metadata = BaseModel.metadata
+discover_project_for_models(path="api")
+
+# init application config
+app_config = get_config()
+set_config(None, app_config)
+sqlalchemy_database_url = app_config.config.database.postgresql_url
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -38,7 +56,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = sqlalchemy_database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -57,10 +75,10 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    connectable = create_engine(
+        sqlalchemy_database_url,
         poolclass=pool.NullPool,
+        _coerce_config=True
     )
 
     with connectable.connect() as connection:
