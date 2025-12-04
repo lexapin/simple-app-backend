@@ -1,0 +1,3 @@
+database:
+  sqlalchemy_database_url:
+  autocommit: false

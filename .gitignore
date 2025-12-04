@@ -94,7 +94,7 @@ env.bak/
 venv.bak/
 *.idea/
 media/
-etc/
+./etc/
 
 # Spyder project settings
 .spyderproject
